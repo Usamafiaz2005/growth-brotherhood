@@ -188,14 +188,14 @@ export default function HomePage() {
         />
         <div style={{ position: 'relative', zIndex: 10, maxWidth: 900, margin: '0 auto' }}>
           <RevealOnScroll>
-            <p className="gb-eyebrow" style={{ justifyContent: 'center' }}>LET'S WORK TOGETHER</p>
+            <p className="gb-eyebrow" style={{ justifyContent: 'center' }}>LET&apos;S WORK TOGETHER</p>
             <h2 className="gb-heading-hero" style={{ marginBottom: '2rem' }}>
               READY TO BUILD
               <br />
               <span style={{ color: 'var(--gb-copper)' }}>YOUR SYSTEM?</span>
             </h2>
             <p className="gb-subtext" style={{ margin: '0 auto 3rem', textAlign: 'center' }}>
-              We partner with a limited number of ambitious brands each quarter. Let's engineer your growth infrastructure.
+              We partner with a limited number of ambitious brands each quarter. Let&apos;s engineer your growth infrastructure.
             </p>
             <Link href="/contact" className="gb-btn-primary" data-cursor="enter" style={{ padding: '1.25rem 3rem' }}>
               START A PROJECT →
