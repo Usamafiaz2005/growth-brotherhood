@@ -5,6 +5,42 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
 
+type TurnstileApi = { render: (el: HTMLElement, options: Record<string, unknown>) => string; remove: (id: string) => void; reset: (id: string) => void };
+function SecurityCheck({ onToken, attempt }: { onToken: (token: string) => void; attempt: number }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+    let widget: string | undefined;
+    let active = true;
+    const api = () => (window as Window & { turnstile?: TurnstileApi }).turnstile;
+    const render = () => {
+      if (!active || widget !== undefined || !container.current || !api()) return;
+      widget = api()!.render(container.current, { sitekey, action: 'contact', theme: 'dark', size: 'flexible',
+        callback: (token: string) => { if (active) onToken(token); },
+        'expired-callback': () => { if (active) onToken(''); },
+        'error-callback': () => { if (active) onToken(''); },
+        'timeout-callback': () => { if (active) onToken(''); },
+      });
+    };
+    if (!sitekey) return;
+    let script = document.querySelector<HTMLScriptElement>('#gb-turnstile');
+    if (!script) {
+      script = document.createElement('script');
+      script.id = 'gb-turnstile';
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    const error = () => { if (active) setFailed(true); };
+    script.addEventListener('load', render);
+    script.addEventListener('error', error);
+    render();
+    return () => { active = false; script.removeEventListener('load', render); script.removeEventListener('error', error); if (widget !== undefined) api()?.remove(widget); };
+  }, [onToken, attempt]);
+  return <div style={{ maxWidth: 320, margin: '0 auto 1rem' }}><div ref={container} />{(failed || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) && <p role="alert">Security check unavailable. Please reload and try again.</p>}</div>;
+}
+
 type FormStep = 'name' | 'business' | 'website' | 'needs' | 'budget' | 'timeline' | 'message' | 'email' | 'done' | 'sent';
 
 const NEEDS_OPTIONS = ['WEBSITE', 'AI AUTOMATION', 'MARKETING', 'BRANDING', 'SEO', 'STRATEGY'];
@@ -93,6 +129,8 @@ export default function ContactPage() {
   const [step, setStep] = useState<FormStep>('name');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [token, setToken] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const submittingRef = useRef(false);
   const submissionId = useRef<string | null>(null);
   const [form, setForm] = useState({
@@ -112,13 +150,14 @@ export default function ContactPage() {
   };
 
   const goBack = () => {
+    setToken('');
     if (currentStepIndex > 0) {
       setStep(STEP_ORDER[currentStepIndex - 1]);
     }
   };
 
   const handleSubmit = async () => {
-    if (submittingRef.current) return;
+    if (submittingRef.current || !token) return;
     submittingRef.current = true;
     setSubmitting(true);
     setSubmitError('');
@@ -126,9 +165,9 @@ export default function ContactPage() {
       submissionId.current ??= crypto.randomUUID();
       const response = await fetch('/api/leads', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': submissionId.current },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': submissionId.current, 'X-Turnstile-Token': token },
         body: JSON.stringify(form),
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(35000),
       });
       const result = await response.json();
       if (!response.ok || result.success !== true) {
@@ -139,6 +178,8 @@ export default function ContactPage() {
     } catch {
       setSubmitError('Unable to confirm submission. Please try again.');
     } finally {
+      setToken('');
+      setAttempt(v => v + 1);
       submittingRef.current = false;
       setSubmitting(false);
     }
@@ -298,7 +339,7 @@ export default function ContactPage() {
                     label="WHAT DO YOU NEED?"
                     options={NEEDS_OPTIONS}
                     selected={form.needs}
-                    onChange={(v) => setForm((p) => ({ ...p, needs: v }))}
+                    onChange={(v) => { submissionId.current = null; setForm((p) => ({ ...p, needs: v })); }}
                     onContinue={() => {
                       const nextIndex = currentStepIndex + 1;
                       if (nextIndex < STEP_ORDER.length) setStep(STEP_ORDER[nextIndex]);
@@ -351,10 +392,11 @@ export default function ContactPage() {
                     >
                       LET'S BUILD IT, {form.name.toUpperCase()}.
                     </p>
+                    <SecurityCheck onToken={setToken} attempt={attempt} />
                     <button
                       data-cursor="enter"
                       onClick={handleSubmit}
-                      disabled={submitting}
+                      disabled={submitting || !token}
                       aria-busy={submitting}
                       style={{
                         fontFamily: 'var(--font-display)',
