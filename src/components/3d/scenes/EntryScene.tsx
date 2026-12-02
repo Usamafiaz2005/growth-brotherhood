@@ -1,11 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState, useMemo, Suspense } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Float, Stars, Trail } from '@react-three/drei';
+import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
+
+
+// Stable visual noise; identical inputs produce identical particle coordinates.
+function particleSample(index: number, seed: number) {
+  const value = Math.sin(index * 127.1 + seed * 311.7) * 43758.5453;
+  return value - Math.floor(value);
+}
 
 // ─── Particle Field ─────────────────────────────────────────────────────────────
 
@@ -14,9 +20,9 @@ function ParticleField({ count = 2000 }: { count?: number }) {
   const positions = useMemo(() => {
     const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 20;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 20;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 20;
+      pos[i * 3] = (particleSample(i * 3 + 0, 37) - 0.5) * 20;
+      pos[i * 3 + 1] = (particleSample(i * 3 + 1, 37) - 0.5) * 20;
+      pos[i * 3 + 2] = (particleSample(i * 3 + 2, 37) - 0.5) * 20;
     }
     return pos;
   }, [count]);
@@ -193,10 +199,9 @@ function GrowthCore({ mouseX, mouseY }: { mouseX: number; mouseY: number }) {
 // ─── Camera Rig ──────────────────────────────────────────────────────────────────
 
 function CameraRig({ mouseX, mouseY }: { mouseX: number; mouseY: number }) {
-  const { camera } = useThree();
   const target = useRef({ x: 0, y: 0, z: 5 });
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
     target.current.x += (mouseX * 0.8 - target.current.x) * 0.05;
     target.current.y += (mouseY * 0.5 - target.current.y) * 0.05;
     camera.position.x = target.current.x;
