@@ -91,6 +91,9 @@ const STEP_ORDER: FormStep[] = ['name', 'business', 'website', 'needs', 'budget'
 
 export default function ContactPage() {
   const [step, setStep] = useState<FormStep>('name');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const submittingRef = useRef(false);
   const [form, setForm] = useState({
     name: '', business: '', website: '', needs: [] as string[],
     budget: '', timeline: '', message: '', email: '',
@@ -113,15 +116,28 @@ export default function ContactPage() {
   };
 
   const handleSubmit = async () => {
-    setStep('sent');
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmitError('');
     try {
-      await fetch('/api/leads', {
+      const response = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
+        signal: AbortSignal.timeout(25000),
       });
+      const result = await response.json();
+      if (!response.ok || result.success !== true) {
+        setSubmitError(typeof result.error === 'string' ? result.error : 'Submission failed. Please retry.');
+        return;
+      }
+      setStep('sent');
     } catch {
-      // Silent fail — submission confirmed UI anyway
+      setSubmitError('Unable to confirm submission. Please try again.');
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   };
 
@@ -335,6 +351,8 @@ export default function ContactPage() {
                     <button
                       data-cursor="enter"
                       onClick={handleSubmit}
+                      disabled={submitting}
+                      aria-busy={submitting}
                       style={{
                         fontFamily: 'var(--font-display)',
                         fontSize: '0.85rem',
@@ -359,8 +377,10 @@ export default function ContactPage() {
                         el.style.boxShadow = 'none';
                       }}
                     >
-                      SUBMIT →
+                      {submitting ? 'SENDING…' : 'SUBMIT →'}
                     </button>
+                    {submitError && <p role="alert" style={{ marginTop: '1rem', color: 'var(--gb-offwhite)' }}>{submitError}</p>}
+                    {!submitting && <button type="button" onClick={goBack} style={{ display: 'block', margin: '1rem auto', color: 'var(--gb-offwhite-muted)' }}>Edit details</button>}
                   </motion.div>
                 )}
               </motion.div>
