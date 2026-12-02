@@ -57,7 +57,7 @@ export default function NotFound() {
           lineHeight: 1.7,
         }}
       >
-        This page doesn't exist — but your growth system does. Let's build it.
+        This page doesn&apos;t exist — but your growth system does. Let&apos;s build it.
       </p>
       <Link
         href="/"

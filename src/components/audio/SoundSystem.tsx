@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // Web Audio API procedural sound synthesizer (zero external asset dependency)
 class SoundFX {

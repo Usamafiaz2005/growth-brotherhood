@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 
@@ -32,18 +32,8 @@ function generateResult(inputs: SimulatorState) {
     AUTOMATION: 12,
   };
 
-  const industryWeight: Record<string, number> = {
-    ARCHITECTURE: 4,
-    'REAL ESTATE': 5,
-    CONSTRUCTION: 3,
-    'E-COMMERCE': 7,
-    SAAS: 8,
-    OTHER: 4,
-  };
-
   const baseScore = presenceBase[inputs.presence] ?? 50;
   const goalAdd = goalMultiplier[inputs.goal] ?? 5;
-  const indAdd = industryWeight[inputs.industry] ?? 4;
 
   const score = Math.min(96, Math.max(40, baseScore + Math.floor((100 - baseScore) * 0.35) + goalAdd));
 

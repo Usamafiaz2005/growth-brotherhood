@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, Suspense } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { Html, Float } from '@react-three/drei';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -240,9 +240,9 @@ function SceneContent({
   setHoveredService: (id: string | null) => void;
   setActiveService: (id: string | null) => void;
 }) {
-  const { camera } = useThree();
 
   useFrame((state) => {
+    const { camera } = state;
     camera.position.y += (Math.sin(state.clock.elapsedTime * 0.2) * 0.3 - camera.position.y) * 0.02;
   });
 

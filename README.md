@@ -180,8 +180,8 @@ This project is fully optimized for continuous deployment on **Vercel**.
    * **Install Command**: `npm install`
 3. Click **Deploy**.
 
-> [!NOTE]
-> The lead capture endpoint at `/api/leads` writes locally to `leads.json` in development. For production Vercel serverless environments, connect a webhook (e.g. Slack / Discord / Resend / CRM) or a hosted database (Supabase / Postgres / Firebase) for persistent lead delivery.
+> [!IMPORTANT]
+> Lead capture requires a configured Supabase database. See [Phase 1 setup and verification](docs/lead-capture.md) before deployment.
 
 ---
 

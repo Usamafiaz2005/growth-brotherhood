@@ -1,10 +1,16 @@
 'use client';
 
-import { useRef, useState, useMemo, Suspense, useEffect } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useRef, useState, useMemo, Suspense } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
-import { motion } from 'framer-motion';
+
+
+// Stable visual noise; identical inputs produce identical particle coordinates.
+function particleSample(index: number, seed: number) {
+  const value = Math.sin(index * 127.1 + seed * 311.7) * 43758.5453;
+  return value - Math.floor(value);
+}
 
 const AI_NODES = [
   { id: 'business', label: 'BUSINESS DATA', x: -2, y: 1.5 },
@@ -202,15 +208,14 @@ function AINodeMesh({
 
 function AISceneContent() {
   const [activeNode, setActiveNode] = useState<string | null>(null);
-  const { mouse } = useThree();
   const bgParticlesRef = useRef<THREE.Points>(null);
 
   const positions = useMemo(() => {
     const arr = new Float32Array(1500 * 3);
     for (let i = 0; i < 1500; i++) {
-      arr[i * 3] = (Math.random() - 0.5) * 15;
-      arr[i * 3 + 1] = (Math.random() - 0.5) * 15;
-      arr[i * 3 + 2] = (Math.random() - 0.5) * 10;
+      arr[i * 3] = (particleSample(i * 3 + 0, 23) - 0.5) * 15;
+      arr[i * 3 + 1] = (particleSample(i * 3 + 1, 23) - 0.5) * 15;
+      arr[i * 3 + 2] = (particleSample(i * 3 + 2, 23) - 0.5) * 10;
     }
     return arr;
   }, []);

@@ -6,44 +6,32 @@ import Link from 'next/link';
 
 const ABOUT_FLOW = ['IDEA', 'DESIGN', 'TECHNOLOGY', 'AI', 'MARKETING', 'GROWTH'];
 
-const TESTIMONIALS = [
-  {
-    quote: 'THE WEBSITE COMPLETELY CHANGED HOW WE PRESENT THE BUSINESS. CLIENTS COME TO US KNOWING EXACTLY WHAT TO EXPECT.',
-    author: 'Asset Care London',
-    role: 'Luxury Property Services',
-  },
-  {
-    quote: 'THE AI CLIENT HUNTER PIPELINE REDUCED OUR SALES RESEARCH TIME BY 85% WHILE SCALING PIPELINE VALUE BY 260%.',
-    author: 'AI Client Hunter',
-    role: 'Growth Automation Lead',
-  },
-  {
-    quote: 'OUR E-COMMERCE CONVERSION RATE SURGED +180% WITHIN 30 DAYS OF REBUILDING THE FUNNEL WITH GROWTH BROTHERHOOD.',
-    author: 'Confidential D2C Brand',
-    role: 'E-Commerce Director',
-  },
+const CAPABILITIES = [
+  { description: 'INTERACTIVE QUOTE CALCULATORS, SERVICE-AREA SEO PAGES AND A BOOKING FLOW IN A LOCAL BUSINESS WEBSITE CONCEPT.', label: 'Asset Care London — Concept Build' },
+  { description: 'LEAD SCORING AND PERSONALIZED OUTREACH DRAFTS WITH HUMAN REVIEW, CURRENTLY IN DEVELOPMENT.', label: 'AI Lead Qualification — Internal Tool' },
+  { description: 'SERVER-SIDE VALIDATION, BOT PROTECTION AND PRIVATE DATABASE STORAGE FOR WEBSITE INQUIRIES.', label: 'Growth Brotherhood — Lead Capture' },
 ];
 
 const STATS = [
-  { label: 'PROJECTS DELIVERED', value: '40+' },
-  { label: 'AVERAGE TRAFFIC INCREASE', value: '+280%' },
-  { label: 'CLIENT SATISFACTION', value: '100%' },
-  { label: 'COUNTRIES REACHED', value: '12+' },
+  { label: 'PORTFOLIO CONCEPTS', value: '2' },
+  { label: 'WEB DESIGN', value: 'WEB' },
+  { label: 'WORKFLOW AUTOMATION', value: 'AI' },
+  { label: 'SEARCH OPTIMISATION', value: 'SEO' },
 ];
 
 function AnimatedCounter({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
   const [displayed, setDisplayed] = useState('0');
+  const numeric = parseFloat(value.replace(/[^0-9.]/g, ''));
 
   useEffect(() => {
     if (!inView) return;
-    const numeric = parseFloat(value.replace(/[^0-9.]/g, ''));
     const prefix = value.match(/^[^0-9]*/)?.[0] ?? '';
     const suffix = value.match(/[^0-9.]+$/)?.[0] ?? '';
-    if (isNaN(numeric)) { setDisplayed(value); return; }
+    if (isNaN(numeric)) return;
 
-    let start = 0;
+    let frame: number;
     const duration = 1500;
     const startTime = Date.now();
     const tick = () => {
@@ -52,12 +40,13 @@ function AnimatedCounter({ value }: { value: string }) {
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = Math.floor(eased * numeric);
       setDisplayed(`${prefix}${current}${suffix}`);
-      if (progress < 1) requestAnimationFrame(tick);
+      if (progress < 1) frame = requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
-  }, [inView, value]);
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [inView, value, numeric]);
 
-  return <span ref={ref}>{displayed}</span>;
+  return <span ref={ref}>{isNaN(numeric) ? value : displayed}</span>;
 }
 
 export default function ProofSection() {
@@ -88,7 +77,7 @@ export default function ProofSection() {
               textTransform: 'uppercase',
             }}
           >
-            08 — THE PROOF
+            08 — OUR CAPABILITIES
           </p>
           <h2
             style={{
@@ -100,9 +89,9 @@ export default function ProofSection() {
               lineHeight: 0.95,
             }}
           >
-            RESULTS THAT
+            SYSTEMS WE
             <br />
-            <span style={{ color: 'var(--gb-copper)' }}>SPEAK</span>
+            <span style={{ color: 'var(--gb-copper)' }}>BUILD</span>
           </h2>
         </div>
 
@@ -164,7 +153,7 @@ export default function ProofSection() {
           ))}
         </div>
 
-        {/* Testimonials */}
+        {/* Capability examples */}
         <div
           style={{
             display: 'grid',
@@ -173,9 +162,9 @@ export default function ProofSection() {
             marginBottom: '6rem',
           }}
         >
-          {TESTIMONIALS.map((t, i) => (
+          {CAPABILITIES.map((t, i) => (
             <motion.div
-              key={i}
+              key={t.label}
               initial={{ opacity: 0, y: 20 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.4 + i * 0.1, duration: 0.8 }}
@@ -198,7 +187,7 @@ export default function ProofSection() {
                   opacity: 0.3,
                 }}
               >
-                "
+                ↗
               </span>
               <p
                 style={{
@@ -212,7 +201,7 @@ export default function ProofSection() {
                   paddingTop: '1.5rem',
                 }}
               >
-                {t.quote}
+                {t.description}
               </p>
               <p
                 style={{
@@ -223,7 +212,7 @@ export default function ProofSection() {
                   textTransform: 'uppercase',
                 }}
               >
-                — {t.author}
+                {t.label}
               </p>
             </motion.div>
           ))}
