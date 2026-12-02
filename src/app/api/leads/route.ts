@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { randomUUID } from 'node:crypto';
+
 
 const needsOptions = ['WEBSITE', 'AI AUTOMATION', 'MARKETING', 'BRANDING', 'SEO', 'STRATEGY'];
 const budgetOptions = ['< £2,000', '£2,000 – £5,000', '£5,000 – £15,000', '£15,000+'];
@@ -29,7 +29,7 @@ function reply(body: object, status: number) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
+  if (!request.headers.get('content-type')?.split(';')[0].trim().toLowerCase().match(/^application\/json$/)) {
     return reply({ success: false, error: 'Expected JSON.' }, 415);
   }
   // Limit streamed bytes, not just the untrusted Content-Length header.
@@ -88,7 +88,13 @@ export async function POST(request: NextRequest) {
       return unavailable();
     }
   }
-  const id = randomUUID();
+  const id = request.headers.get('Idempotency-Key');
+  if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+    return reply({ success: false, error: 'Invalid submission identifier.' }, 400);
+  }
+  endpoint.searchParams.set('on_conflict', 'id');
+  headers.Prefer = 'resolution=ignore-duplicates,return=representation';
+  endpoint.searchParams.set('select', 'id');
   const lead = { id, ...fields, source: 'website' };
   try {
     const saved = await fetch(endpoint, {
@@ -107,6 +113,9 @@ export async function POST(request: NextRequest) {
       console.error('Lead storage rejected', { status: saved.status, code, keyType: modern ? 'secret' : 'legacy' });
       return reply({ success: false, error: 'Unable to save your inquiry. Please try again.' }, 503);
     }
+    const inserted: unknown = await saved.json();
+    if (!Array.isArray(inserted)) throw new Error('Unexpected storage response');
+    if (inserted.length === 0) return reply({ success: true, id }, 200);
   } catch (error) {
     console.error('Lead storage transport failed', { timeout: error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError') });
     return reply({ success: false, error: 'Unable to save your inquiry. Please try again.' }, 503);
