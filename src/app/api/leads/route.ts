@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 
+import { createHmac } from 'node:crypto';
+import { isIP } from 'node:net';
+
 const needsOptions = ['WEBSITE', 'AI AUTOMATION', 'MARKETING', 'BRANDING', 'SEO', 'STRATEGY'];
 const budgetOptions = ['< £2,000', '£2,000 – £5,000', '£5,000 – £15,000', '£15,000+'];
 const timelineOptions = ['ASAP', '1 – 3 MONTHS', '3 – 6 MONTHS', '6+ MONTHS'];
@@ -91,6 +94,42 @@ export async function POST(request: NextRequest) {
   const id = request.headers.get('Idempotency-Key');
   if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
     return reply({ success: false, error: 'Invalid submission identifier.' }, 400);
+  }
+  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  const salt = process.env.LEAD_RATE_LIMIT_SECRET?.trim();
+  const hosts = process.env.TURNSTILE_ALLOWED_HOSTNAMES?.split(',').map(v => v.trim().toLowerCase()).filter(Boolean);
+  if (!secret || !salt || salt.length < 32 || !hosts?.length) {
+    console.error('Lead abuse protection configuration missing');
+    return unavailable();
+  }
+  // Vercel-managed forwarding header; do not trust arbitrary client IP headers.
+  const ip = request.headers.get('x-vercel-forwarded-for')?.trim();
+  if (!ip || !isIP(ip)) return unavailable();
+  const bucket = createHmac('sha256', salt).update(ip).digest('hex');
+  try {
+    const quota = await fetch(new URL('/rest/v1/rpc/consume_lead_quota', endpoint), {
+      method: 'POST', headers, body: JSON.stringify({ p_bucket: bucket }),
+      signal: AbortSignal.timeout(5000), redirect: 'error',
+    });
+    if (!quota.ok) throw new Error('Quota unavailable');
+    const allowed: unknown = await quota.json();
+    if (allowed === false) return NextResponse.json({ success: false, error: 'Too many attempts. Please wait a minute.' }, { status: 429, headers: { 'Retry-After': '60', 'Cache-Control': 'no-store' } });
+    if (allowed !== true) throw new Error('Invalid quota response');
+    const token = request.headers.get('X-Turnstile-Token');
+    if (!token || token.length > 2048) return reply({ success: false, error: 'Complete the security check.' }, 400);
+    const verification = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret, response: token, remoteip: ip }),
+      signal: AbortSignal.timeout(5000), redirect: 'error',
+    });
+    if (!verification.ok) throw new Error('Verification unavailable');
+    const result = await verification.json();
+    if (result.success !== true || result.action !== 'contact' || !hosts.includes(result.hostname)) {
+      return reply({ success: false, error: 'Security check failed. Please retry.' }, 403);
+    }
+  } catch {
+    console.error('Lead abuse protection upstream failed');
+    return unavailable();
   }
   endpoint.searchParams.set('on_conflict', 'id');
   headers.Prefer = 'resolution=ignore-duplicates,return=representation';
