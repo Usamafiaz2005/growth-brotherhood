@@ -29,3 +29,6 @@ Example valid JSON:
 
 ## Remaining work
 Public POST can still be abused; add distributed rate limiting and bot protection before broad launch. A network timeout after a committed insert can produce a duplicate on retry; add idempotency in a follow-up. Configure retention and deletion procedures for customer data. Full admin authentication and CRM are not part of this change.
+
+## Preview deployment verification
+After updating Vercel environment variables, deploy the latest Phase 1 branch commit to Preview and verify the contact form before merging.
