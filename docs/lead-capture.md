@@ -32,3 +32,5 @@ Public POST can still be abused; add distributed rate limiting and bot protectio
 
 ## Preview deployment verification
 After updating Vercel environment variables, deploy the latest Phase 1 branch commit to Preview and verify the contact form before merging.
+
+After replacing a server API credential, trigger a fresh preview deployment before retrying the synthetic inquiry. Never include credential values in commits or logs.
