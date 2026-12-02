@@ -4,7 +4,6 @@ import React, { useRef, useState, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Html, Float } from '@react-three/drei';
 import * as THREE from 'three';
-import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { projects } from '@/data/projects';
 
