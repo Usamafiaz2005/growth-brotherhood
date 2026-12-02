@@ -94,6 +94,7 @@ export default function ContactPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const submittingRef = useRef(false);
+  const submissionId = useRef<string | null>(null);
   const [form, setForm] = useState({
     name: '', business: '', website: '', needs: [] as string[],
     budget: '', timeline: '', message: '', email: '',
@@ -102,6 +103,7 @@ export default function ContactPage() {
   const currentStepIndex = STEP_ORDER.indexOf(step);
 
   const advance = (key: keyof typeof form, value: string | string[]) => {
+    submissionId.current = null;
     setForm((p) => ({ ...p, [key]: value }));
     const nextIndex = currentStepIndex + 1;
     if (nextIndex < STEP_ORDER.length) {
@@ -121,9 +123,10 @@ export default function ContactPage() {
     setSubmitting(true);
     setSubmitError('');
     try {
+      submissionId.current ??= crypto.randomUUID();
       const response = await fetch('/api/leads', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': submissionId.current },
         body: JSON.stringify(form),
         signal: AbortSignal.timeout(25000),
       });
