@@ -301,7 +301,7 @@ export default async function CaseStudyPage({ params }: Props) {
                   lineHeight: 1,
                 }}
               >
-                "
+                &quot;
               </span>
               <p
                 style={{
