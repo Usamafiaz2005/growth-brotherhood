@@ -35,15 +35,15 @@ function AnimatedCounter({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
   const [displayed, setDisplayed] = useState('0');
+  const numeric = parseFloat(value.replace(/[^0-9.]/g, ''));
 
   useEffect(() => {
     if (!inView) return;
-    const numeric = parseFloat(value.replace(/[^0-9.]/g, ''));
     const prefix = value.match(/^[^0-9]*/)?.[0] ?? '';
     const suffix = value.match(/[^0-9.]+$/)?.[0] ?? '';
-    if (isNaN(numeric)) { setDisplayed(value); return; }
+    if (isNaN(numeric)) return;
 
-    let start = 0;
+    let frame: number;
     const duration = 1500;
     const startTime = Date.now();
     const tick = () => {
@@ -52,12 +52,13 @@ function AnimatedCounter({ value }: { value: string }) {
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = Math.floor(eased * numeric);
       setDisplayed(`${prefix}${current}${suffix}`);
-      if (progress < 1) requestAnimationFrame(tick);
+      if (progress < 1) frame = requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
-  }, [inView, value]);
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [inView, value, numeric]);
 
-  return <span ref={ref}>{displayed}</span>;
+  return <span ref={ref}>{inView && isNaN(numeric) ? value : displayed}</span>;
 }
 
 export default function ProofSection() {
@@ -198,7 +199,7 @@ export default function ProofSection() {
                   opacity: 0.3,
                 }}
               >
-                "
+                &quot;
               </span>
               <p
                 style={{
