@@ -60,21 +60,55 @@ export async function POST(request: NextRequest) {
   const fields = validate(input);
   if (!fields) return reply({ success: false, error: 'Check your contact details and project selections.' }, 400);
 
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return reply({ success: false, error: 'Submission temporarily unavailable.' }, 503);
+  const url = process.env.SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_SECRET_KEY?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const unavailable = () => reply({ success: false, error: 'Submission temporarily unavailable.' }, 503);
+  if (!url || !key) {
+    console.error('Lead storage configuration missing', { urlConfigured: Boolean(url), keyConfigured: Boolean(key) });
+    return unavailable();
+  }
+  let endpoint: URL;
+  try {
+    const base = new URL(url);
+    if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash) throw new Error('Invalid URL');
+    endpoint = new URL('/rest/v1/leads', base);
+  } catch {
+    console.error('Lead storage configuration invalid URL');
+    return unavailable();
+  }
+  const headers: Record<string, string> = { apikey: key, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+  const modern = key.startsWith('sb_secret_');
+  if (!modern) {
+    try {
+      const parts = key.split('.');
+      if (parts.length !== 3 || JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')).role !== 'service_role') throw new Error('Invalid role');
+      headers.Authorization = 'Bearer ' + key;
+    } catch {
+      console.error('Lead storage configuration requires a server API key');
+      return unavailable();
+    }
+  }
   const id = randomUUID();
   const lead = { id, ...fields, source: 'website' };
   try {
-    const saved = await fetch(new URL('/rest/v1/leads', url), {
+    const saved = await fetch(endpoint, {
       method: 'POST',
-      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      headers,
       body: JSON.stringify(lead),
       signal: AbortSignal.timeout(10000),
+      redirect: 'error',
     });
-    if (!saved.ok) throw new Error('Storage rejected submission');
-  } catch {
-    console.error('Lead storage failed');
+    if (!saved.ok) {
+      let code = 'unknown';
+      try {
+        const error = await saved.json();
+        if (typeof error.code === 'string' && /^(?:[0-9A-Z]{5}|PGRST[0-9]{3})$/.test(error.code)) code = error.code;
+      } catch { /* Never log arbitrary upstream response bodies. */ }
+      console.error('Lead storage rejected', { status: saved.status, code, keyType: modern ? 'secret' : 'legacy' });
+      return reply({ success: false, error: 'Unable to save your inquiry. Please try again.' }, 503);
+    }
+  } catch (error) {
+    console.error('Lead storage transport failed', { timeout: error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError') });
     return reply({ success: false, error: 'Unable to save your inquiry. Please try again.' }, 503);
   }
 
