@@ -5,6 +5,13 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
 
+
+// Stable visual noise; identical inputs produce identical particle coordinates.
+function particleSample(index: number, seed: number) {
+  const value = Math.sin(index * 127.1 + seed * 311.7) * 43758.5453;
+  return value - Math.floor(value);
+}
+
 type TurnstileApi = { render: (el: HTMLElement, options: Record<string, unknown>) => string; remove: (id: string) => void; reset: (id: string) => void };
 function SecurityCheck({ onToken, attempt }: { onToken: (token: string) => void; attempt: number }) {
   const container = useRef<HTMLDivElement>(null);
@@ -84,9 +91,9 @@ function VisualParticles() {
   const ref = useRef<THREE.Points>(null);
   const positions = new Float32Array(300 * 3);
   for (let i = 0; i < 300; i++) {
-    positions[i * 3] = (Math.random() - 0.5) * 4;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * 4;
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 4;
+    positions[i * 3] = (particleSample(i * 3 + 0, 11) - 0.5) * 4;
+    positions[i * 3 + 1] = (particleSample(i * 3 + 1, 11) - 0.5) * 4;
+    positions[i * 3 + 2] = (particleSample(i * 3 + 2, 11) - 0.5) * 4;
   }
   useFrame((s) => { if (ref.current) ref.current.rotation.y = s.clock.elapsedTime * 0.2; });
   return (
@@ -390,7 +397,7 @@ export default function ContactPage() {
                         marginBottom: '2rem',
                       }}
                     >
-                      LET'S BUILD IT, {form.name.toUpperCase()}.
+                      LET&apos;S BUILD IT, {form.name.toUpperCase()}.
                     </p>
                     <SecurityCheck onToken={setToken} attempt={attempt} />
                     <button
@@ -471,7 +478,7 @@ export default function ContactPage() {
                 marginBottom: '3rem',
               }}
             >
-              We'll be in touch within 24 hours.
+              We&apos;ll be in touch within 24 hours.
             </p>
             <p
               style={{
