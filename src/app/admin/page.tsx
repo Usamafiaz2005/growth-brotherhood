@@ -1,6 +1,5 @@
 export const dynamic = 'force-dynamic';
 import { requireMembership } from '@/lib/auth/dal';
-import { logout } from './actions';
 import Link from 'next/link';
 
 export default async function AdminPage() {
@@ -14,7 +13,6 @@ export default async function AdminPage() {
  return <div className="mx-auto max-w-5xl">
  <h1 className="text-3xl font-semibold">GB Command Center</h1>
  <p>CRM overview · Development environment</p>
- <form action={logout}><button>Sign out</button></form>
  {results.map(({member,counts,workspace})=><section key={member.workspace_id} style={{display:'block',minHeight:0,padding:0}}>
  <h2>{workspace.data?.name ?? 'Workspace'} · {member.role}</h2>
  {counts.some(c=>c.error)||workspace.error?<p role="alert">Unable to load workspace statistics.</p>:<>
