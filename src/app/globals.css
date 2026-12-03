@@ -642,3 +642,17 @@ body {
   .section-padded { padding: 4rem 1.25rem !important; }
 }
 
+
+/* Admin styles intentionally outside Tailwind layers to override the public reset. */
+body:has(.gb-admin-shell) { cursor: auto; }
+.gb-admin-shell { cursor: auto; min-height: 100dvh; }
+.gb-admin-shell button { cursor: pointer; }
+.gb-admin-shell input { cursor: text; }
+.gb-admin-shell > section { min-height: 100dvh; padding: 3rem 1.25rem; display: grid; align-content: center; }
+.gb-admin-shell > section > div { width: 100%; margin-inline: auto; padding: clamp(1.5rem, 5vw, 2.5rem); background: #171513; }
+.gb-admin-shell h1 { margin-block: 1rem; }
+.gb-admin-shell p { margin-bottom: 1rem; }
+.gb-admin-shell form { margin-top: 1rem; }
+.gb-admin-shell input { padding: .8rem; margin-top: .4rem; }
+.gb-admin-shell button { padding: .75rem 1rem; }
+.gb-admin-shell :focus-visible { outline: 2px solid #d49b75; outline-offset: 3px; }

@@ -1,12 +1,7 @@
 import type { Metadata } from 'next';
 import { Space_Grotesk, Inter } from 'next/font/google';
 import './globals.css';
-import Navbar from '@/components/navigation/Navbar';
-import CustomCursor from '@/components/cursor/CustomCursor';
-import ScrollProgress from '@/components/ui/ScrollProgress';
-import ConsoleFilter from '@/components/utils/ConsoleFilter';
-import SmoothScroll from '@/components/providers/SmoothScroll';
-import Footer from '@/components/layout/Footer';
+import SiteShell from '@/components/providers/SiteShell';
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -59,14 +54,7 @@ export default function RootLayout({
         <a href="#main-content" className="skip-to-content">
           Skip to content
         </a>
-        <ConsoleFilter />
-        <CustomCursor />
-        <Navbar />
-        <SmoothScroll>
-          <main id="main-content">{children}</main>
-        </SmoothScroll>
-        <Footer />
-        <ScrollProgress />
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );
