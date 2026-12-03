@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { requireMembership } from '@/lib/auth/dal';
 import { logout } from './actions';
 export default async function AdminPage() {
