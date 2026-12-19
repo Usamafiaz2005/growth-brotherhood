@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/links' },
   title: 'Growth Brotherhood — Links & Connect',
   description: 'Digital Experiences, AI Automation & Growth Systems. Direct links, case studies, and project inquiries.',
   openGraph: {
@@ -21,10 +22,10 @@ const QUICK_LINKS = [
   },
   {
     title: 'EXPLORE SELECTED CASE STUDIES',
-    desc: 'See our recent client transformations & verified ROI',
+    desc: 'See selected client work and concept projects',
     href: '/work',
     primary: false,
-    badge: 'PROVEN ROI',
+    badge: 'PORTFOLIO',
   },
   {
     title: 'FREE GROWTH READINESS AUDIT',

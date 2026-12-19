@@ -63,7 +63,11 @@ export async function POST(request: NextRequest) {
   const fields = validate(input);
   if (!fields) return reply({ success: false, error: 'Check your contact details and project selections.' }, 400);
 
+  // Phase 2 must never send lead writes or rate-limit requests to production.
   const url = process.env.SUPABASE_URL?.trim();
+  if (url !== 'https://qhdeozsulppocmubrelj.supabase.co') {
+    return reply({ success: false, error: 'Development lead storage not configured.' }, 503);
+  }
   const key = process.env.SUPABASE_SECRET_KEY?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   const unavailable = () => reply({ success: false, error: 'Submission temporarily unavailable.' }, 503);
   if (!url || !key) {

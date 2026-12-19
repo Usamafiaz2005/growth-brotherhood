@@ -3,13 +3,14 @@ import Link from 'next/link';
 import { services } from '@/data/services';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/services' },
   title: 'Services — Growth Brotherhood',
   description: 'Web development, AI automation, digital marketing, brand identity and growth strategy from Growth Brotherhood.',
 };
 
 export default function ServicesPage() {
   return (
-    <main
+    <div
       style={{
         width: '100vw',
         minHeight: '100vh',
@@ -163,6 +164,6 @@ export default function ServicesPage() {
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

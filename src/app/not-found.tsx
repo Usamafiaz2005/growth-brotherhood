@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main
+    <div
       style={{
         width: '100vw',
         height: '100vh',
@@ -76,6 +76,6 @@ export default function NotFound() {
       >
         RETURN HOME →
       </Link>
-    </main>
+    </div>
   );
 }

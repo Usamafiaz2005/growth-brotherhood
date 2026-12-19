@@ -3,13 +3,14 @@ import Link from 'next/link';
 import HowWeBuild from '@/components/sections/HowWeBuild';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/about' },
   title: 'About — Growth Brotherhood',
   description: 'Why we exist. Growth Brotherhood is a digital growth agency that builds systems, not just websites.',
 };
 
 export default function AboutPage() {
   return (
-    <main
+    <div
       style={{
         width: '100vw',
         minHeight: '100vh',
@@ -114,6 +115,6 @@ export default function AboutPage() {
           START A PROJECT →
         </Link>
       </section>
-    </main>
+    </div>
   );
 }
