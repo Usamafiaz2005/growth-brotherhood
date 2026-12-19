@@ -36,3 +36,8 @@ Phase 2 Vercel preview CRM_SUPABASE_URL and CRM_SUPABASE_PUBLISHABLE_KEY were co
 
 ## Definition of done
 A working, responsive agency site and CRM, repeatable tests, isolated dev data, documented migration/recovery/rollback procedure, truthful marketing, secure lead capture, no production changes until approval. Report actual evidence rather than estimated completion percentages.
+
+## 2026-12-19 verification
+- The isolated dev database is healthy. A rolled-back website lead insert under the server role created a CRM deal in the configured workspace with status `new`, normal priority and no assignee. A separate query verified no test lead remained. This is a database-level check, not a contact-form submission.
+- Public release-prep changes add canonical URLs, a sitemap, crawler rules, contact metadata and one main landmark per page. The links page no longer advertises unverified ROI. To reproduce the read-only route checks, run `npm run build`, start the app locally, then run `node scripts/smoke-public.mjs` (or pass your local origin).
+- The protected Vercel preview still requires browser sign-in for live CRM testing. The branch's CRM URL and publishable-key overrides exist; a branch-specific server-side lead storage URL and key were not listed. Do not send live test leads until dev-only server configuration and Turnstile are verified. No production modifications or merge.

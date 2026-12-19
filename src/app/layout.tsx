@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Space_Grotesk, Inter } from 'next/font/google';
 import './globals.css';
 import SiteShell from '@/components/providers/SiteShell';
+import { siteUrl } from '@/lib/site-url';
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -16,6 +17,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl,
   title: 'Growth Brotherhood — Digital Experiences & Growth Systems',
   description:
     'We build digital systems that drive measurable growth. Web development, AI automation, digital marketing and brand identity for ambitious businesses.',

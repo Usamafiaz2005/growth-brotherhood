@@ -3,13 +3,14 @@ import Link from 'next/link';
 import { projects } from '@/data/projects';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/work' },
   title: 'Work — Growth Brotherhood',
   description: 'Case studies and portfolio work from Growth Brotherhood. Real projects, real results.',
 };
 
 export default function WorkPage() {
   return (
-    <main
+    <div
       style={{
         width: '100vw',
         minHeight: '100vh',
@@ -188,6 +189,6 @@ export default function WorkPage() {
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

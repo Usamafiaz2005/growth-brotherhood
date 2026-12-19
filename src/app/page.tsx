@@ -9,6 +9,7 @@ import RevealOnScroll from '@/components/ui/RevealOnScroll';
 import { services } from '@/data/services';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/' },
   title: 'Growth Brotherhood — Digital Experiences & Growth Systems',
   description:
     'We build digital systems that drive measurable growth. Web development, AI automation, digital marketing and brand identity for ambitious businesses.',

@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${project.title} — Growth Brotherhood`,
     description: project.description,
+    alternates: { canonical: `/work/${project.slug}` },
   };
 }
 
@@ -29,7 +30,7 @@ export default async function CaseStudyPage({ params }: Props) {
   const nextProject = projects[(projectIndex + 1) % projects.length];
 
   return (
-    <main
+    <article
       style={{
         width: '100vw',
         minHeight: '100vh',
@@ -395,6 +396,6 @@ export default async function CaseStudyPage({ params }: Props) {
           START YOUR PROJECT →
         </Link>
       </section>
-    </main>
+    </article>
   );
 }
